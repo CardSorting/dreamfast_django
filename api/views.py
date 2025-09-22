@@ -1,0 +1,293 @@
+"""
+API views for DreamFast Django
+"""
+import logging
+from django.shortcuts import render
+from django.http import JsonResponse, HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from django.contrib.auth.decorators import login_required
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+from drf_spectacular.utils import extend_schema
+
+from models.models import AIModel, ModelConfiguration
+from processing.models import ProcessingTask
+from processing.services import ProcessingService, process_image_generation_task
+from api.authentication import APIKeyAuthentication
+
+logger = logging.getLogger(__name__)
+
+
+class ModelViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for AI models"""
+    queryset = AIModel.objects.filter(is_active=True)
+    permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        architecture = self.request.query_params.get('architecture')
+        if architecture:
+            queryset = queryset.filter(architecture__name=architecture)
+        return queryset
+
+
+class ProcessingTaskViewSet(viewsets.ModelViewSet):
+    """ViewSet for processing tasks"""
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        queryset = ProcessingTask.objects.all()
+        
+        # Filter by user unless admin
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(user=self.request.user)
+        
+        # Filter by status
+        status_filter = self.request.query_params.get('status')
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        return queryset.order_by('-created_at')
+
+
+# Legacy API endpoints for CLI compatibility
+@csrf_exempt
+@require_http_methods(["POST"])
+def generate_image_api(request):
+    """Legacy API endpoint compatible with CLI tool"""
+    try:
+        import json
+        
+        # Parse request data
+        if request.content_type == 'application/json':
+            data = json.loads(request.body)
+        else:
+            data = request.POST
+        
+        # Validate required fields
+        if not data.get('prompt'):
+            return JsonResponse({'error': 'Missing required field: prompt'}, status=400)
+        
+        # Create processing service
+        service = ProcessingService()
+        
+        # Get or create user profile
+        from api.models import UserProfile
+        profile, created = UserProfile.objects.get_or_create(user=request.user)
+        
+        # Set default model if not specified
+        model = None
+        if data.get('model_name'):
+            try:
+                model = AIModel.objects.get(name=data['model_name'], is_active=True)
+            except AIModel.DoesNotExist:
+                return JsonResponse({'error': f'Model not found: {data["model_name"]}'}, status=400)
+        elif profile.default_model:
+            model = profile.default_model
+        else:
+            model = AIModel.objects.filter(is_fallback=True, is_active=True).first()
+            if not model:
+                model = AIModel.objects.filter(is_active=True).first()
+        
+        if not model:
+            return JsonResponse({'error': 'No models available'}, status=500)
+        
+        # Create task
+        task = service.create_task(
+            user=request.user,
+            prompt=data['prompt'],
+            negative_prompt=data.get('negative_prompt', ''),
+            width=int(data.get('width', 512)),
+            height=int(data.get('height', 512)),
+            num_inference_steps=int(data.get('steps', 20)),
+            guidance_scale=float(data.get('cfg_scale', 7.0)),
+            seed=data.get('seed'),
+            scheduler=data.get('scheduler', 'DPM++ 2M'),
+            model=model,
+            enable_waifu2x=data.get('enable_waifu2x', True),
+            waifu2x_method=data.get('waifu2x_method', 'modern_ai'),
+            waifu2x_scale=float(data.get('waifu2x_scale', 2.0)),
+            waifu2x_noise_level=int(data.get('waifu2x_noise_level', 1)),
+            waifu2x_style=data.get('waifu2x_style', 'art'),
+            waifu2x_tta=data.get('waifu2x_tta', False),
+        )
+        
+        # Queue task
+        process_image_generation_task.delay(task.task_id)
+        
+        return JsonResponse({
+            'success': True,
+            'task_id': task.task_id,
+            'status': task.status,
+            'message': 'Task created and queued for processing'
+        })
+        
+    except Exception as e:
+        logger.error(f"❌ API error: {e}")
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def list_models_api(request):
+    """Legacy API endpoint to list available models"""
+    try:
+        from django.conf import settings
+        models = AIModel.objects.filter(is_active=True)
+        
+        models_data = {}
+        for model in models:
+            models_data[model.name] = {
+                'name': model.name,
+                'path': model.file_path,
+                'size_gb': model.file_size_gb,
+                'architecture': model.architecture.name,
+                'is_fallback': model.is_fallback,
+                'recommended_resolutions': model.recommended_resolutions,
+                'recommended_cfg': model.recommended_cfg,
+                'recommended_steps': model.recommended_steps,
+                'recommended_samplers': model.recommended_samplers,
+            }
+            
+            if model.architecture.name == 'vpred':
+                models_data[model.name]['prediction_type'] = model.prediction_type
+                models_data[model.name]['default_prompts'] = model.default_prompts
+        
+        return JsonResponse({
+            'success': True,
+            'available_models': models_data,
+            'model_count': len(models_data),
+            'model_directory': settings.DREAMFAST['MODEL_BASE_PATH'],
+            'architectures': ['sd15', 'sdxl', 'vpred']
+        })
+        
+    except Exception as e:
+        logger.error(f"❌ List models API error: {e}")
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def task_status_api(request, task_id):
+    """Legacy API endpoint to get task status"""
+    try:
+        from django.utils import timezone
+        task = ProcessingTask.objects.get(task_id=task_id)
+        
+        # Check permissions
+        if not request.user.is_staff and task.user != request.user:
+            return JsonResponse({'error': 'Access denied'}, status=403)
+        
+        response_data = {
+            'task_id': task.task_id,
+            'status': task.status,
+            'progress_percentage': task.progress_percentage,
+            'created_at': task.created_at.isoformat(),
+            'started_at': task.started_at.isoformat() if task.started_at else None,
+            'completed_at': task.completed_at.isoformat() if task.completed_at else None,
+        }
+        
+        if task.is_completed and not task.is_failed:
+            response_data.update({
+                'output_url': task.output_image_url,
+                'stats': {
+                    'inference_time': task.inference_time,
+                    'waifu2x_time': task.waifu2x_time,
+                    'total_time': task.total_time,
+                    'memory_usage_mb': task.memory_usage_mb,
+                    'peak_memory_mb': task.peak_memory_mb,
+                },
+                'waifu2x_info': task.waifu2x_metadata,
+            })
+        elif task.is_failed:
+            response_data['error'] = task.error_message
+        
+        return JsonResponse(response_data)
+        
+    except ProcessingTask.DoesNotExist:
+        return JsonResponse({'error': 'Task not found'}, status=404)
+    except Exception as e:
+        logger.error(f"❌ Task status API error: {e}")
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+# Health check endpoint
+@csrf_exempt
+@require_http_methods(["GET"])
+def health_check(request):
+    """Health check endpoint"""
+    try:
+        from django.utils import timezone
+        from django.conf import settings
+        from diffusion.models import DiffusionPipeline
+        
+        # Check database
+        model_count = AIModel.objects.filter(is_active=True).count()
+        
+        # Check pipelines
+        pipeline_count = DiffusionPipeline.objects.count()
+        ready_pipelines = DiffusionPipeline.objects.filter(status='ready').count()
+        
+        # Check queue
+        from processing.models import ProcessingQueue
+        queue_size = ProcessingQueue.objects.count()
+        
+        return JsonResponse({
+            'status': 'healthy',
+            'timestamp': timezone.now().isoformat(),
+            'database': 'connected',
+            'models': {
+                'total': model_count,
+                'active': model_count
+            },
+            'pipelines': {
+                'total': pipeline_count,
+                'ready': ready_pipelines
+            },
+            'queue': {
+                'size': queue_size
+            }
+        })
+        
+    except Exception as e:
+        logger.error(f"❌ Health check error: {e}")
+        return JsonResponse({
+            'status': 'unhealthy',
+            'error': str(e),
+            'timestamp': timezone.now().isoformat()
+        }, status=500)
+
+
+# Dashboard view
+@login_required
+def dashboard(request):
+    """User dashboard"""
+    # Get user stats
+    total_tasks = ProcessingTask.objects.filter(user=request.user).count()
+    completed_tasks = ProcessingTask.objects.filter(user=request.user, status='completed').count()
+    failed_tasks = ProcessingTask.objects.filter(user=request.user, status='failed').count()
+    
+    # Get recent tasks
+    recent_tasks = ProcessingTask.objects.filter(user=request.user).order_by('-created_at')[:10]
+    
+    # Get favorite generations
+    from api.models import GenerationHistory
+    favorite_generations = GenerationHistory.objects.filter(
+        user=request.user, 
+        is_favorite=True
+    ).order_by('-created_at')[:5]
+    
+    context = {
+        'total_tasks': total_tasks,
+        'completed_tasks': completed_tasks,
+        'failed_tasks': failed_tasks,
+        'recent_tasks': recent_tasks,
+        'favorite_generations': favorite_generations,
+    }
+    
+    return render(request, 'dashboard.html', context)
