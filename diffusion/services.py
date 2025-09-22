@@ -24,7 +24,7 @@ from diffusers.schedulers.scheduling_lms_discrete import LMSDiscreteScheduler
 
 from models.models import AIModel, LoRAAdapter
 from diffusion.models import DiffusionPipeline, PipelineSession, ModelPerformanceLog
-from processing.services import Waifu2xService
+from processing.waifu2x_service import Waifu2xService
 
 logger = logging.getLogger(__name__)
 

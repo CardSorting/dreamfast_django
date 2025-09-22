@@ -237,10 +237,9 @@ class Command(BaseCommand):
                 return True
             else:
                 # Create new model
-                model = AIModel.objects.create(
-                    architecture=architecture,
-                    **model_info
-                )
+                model_info_copy = model_info.copy()
+                model_info_copy['architecture'] = architecture
+                model = AIModel.objects.create(**model_info_copy)
                 self.stdout.write(f'Registered model: {model_info["name"]} ({model_info["architecture"]})')
                 return True
 
