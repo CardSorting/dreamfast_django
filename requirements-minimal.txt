@@ -3,5 +3,5 @@ Django>=4.2.0,<5.0.0
 djangorestframework>=3.14.0
 django-cors-headers>=4.0.0
 python-decouple>=3.8
-dj-database-url>=2.0.0
+# dj-database-url>=2.0.0  # Removed - not needed with SQLite-only setup
 drf-spectacular>=0.26.0

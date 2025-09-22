@@ -8,13 +8,13 @@ django-cors-headers>=4.0.0
 django-celery-beat>=2.5.0
 django-celery-results>=2.4.0
 channels>=4.0.0
-channels-redis>=4.1.0
-django-redis>=5.2.0
+# channels-redis>=4.1.0  # Removed - using in-memory channel layer instead
+# django-redis>=5.2.0  # Removed - using database cache instead
 python-decouple>=3.8
-dj-database-url>=2.0.0
+# dj-database-url>=2.0.0  # Removed - not needed with SQLite-only setup
 
 # Database
-psycopg2-binary>=2.9.0  # PostgreSQL adapter
+# psycopg2-binary>=2.9.0  # PostgreSQL adapter - removed, using SQLite only
 
 # AI/ML Dependencies (from original CLI tool)
 torch>=2.0.0
@@ -40,7 +40,7 @@ gfpgan>=1.3.8
 
 # Async Processing
 celery>=5.3.0
-redis>=4.5.0
+# redis>=4.5.0  # Removed - using database backend for Celery instead
 
 # Data Science & Visualization
 matplotlib>=3.9.0

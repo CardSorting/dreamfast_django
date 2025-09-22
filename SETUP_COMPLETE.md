@@ -174,7 +174,7 @@ OUTPUT_PATH=/Users/bozoegg/Desktop/dreamfast_django/media/generated
 
 4. **Configure Production**:
    - Set proper SECRET_KEY
-   - Configure database (PostgreSQL recommended)
+   - Configure database (SQLite - no additional setup required)
    - Setup Redis for Celery
    - Configure static file serving
    - Enable HTTPS

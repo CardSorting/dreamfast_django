@@ -102,10 +102,8 @@ DATABASES = {
     }
 }
 
-# For production, use PostgreSQL
-if config('DATABASE_URL', default=None):
-    import dj_database_url
-    DATABASES['default'] = dj_database_url.parse(config('DATABASE_URL'))
+# Database configuration - using SQLite for all environments
+# If you need a different database, update the DATABASES configuration above
 
 
 # Password validation
@@ -191,8 +189,9 @@ CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:
 CORS_ALLOW_CREDENTIALS = True
 
 # Celery Configuration
-CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
-CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')
+# Using database backend instead of Redis for environments where Redis is not available
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='db+sqlite:///db.sqlite3')
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='db+sqlite:///db.sqlite3')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -207,12 +206,10 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_DISABLE_RATE_LIMITS = True
 
 # Channels for WebSocket support
+# Using in-memory channel layer instead of Redis for environments where Redis is not available
 CHANNEL_LAYERS = {
     'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [config('REDIS_URL', default='redis://localhost:6379/1')],
-        },
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
     },
 }
 
@@ -315,13 +312,11 @@ LOGGING = {
 }
 
 # Cache configuration
+# Using database cache backend instead of Redis for environments where Redis is not available
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': config('REDIS_CACHE_URL', default='redis://localhost:6379/2'),
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-        }
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'cache_table',
     }
 }
 

@@ -27,7 +27,7 @@ A Django web application that converts the DreamFast CLI tool into a full-featur
 - Python 3.8+
 - CUDA-compatible GPU (optional, CPU supported)
 - Redis (for Celery and caching)
-- PostgreSQL (optional, SQLite for development)
+- SQLite (included with Python, no additional setup required)
 
 ### Setup
 
@@ -194,7 +194,7 @@ DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 
 # Database
-DATABASE_URL=sqlite:///db.sqlite3  # or PostgreSQL URL
+DATABASE_URL=sqlite:///db.sqlite3  # SQLite database
 
 # Redis
 REDIS_URL=redis://localhost:6379/1
@@ -260,10 +260,10 @@ Configure rate limits per API key:
 
 ### Production Setup
 
-1. **Use PostgreSQL**:
+1. **Database Setup**:
 ```bash
-pip install psycopg2-binary
-DATABASE_URL=postgres://user:pass@localhost/dbname
+# SQLite is used by default - no additional setup required
+# The database file will be created automatically at db.sqlite3
 ```
 
 2. **Configure Redis**:
