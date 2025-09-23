@@ -13,10 +13,11 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from drf_spectacular.utils import extend_schema
 
-from models.models import AIModel, ModelConfiguration
+from models.models import AIModel, ModelConfiguration, Category, Review
 from processing.models import ProcessingTask
 from processing.services import ProcessingService, process_image_generation_task
 from api.authentication import APIKeyAuthentication
+from api.serializers import AIModelSerializer, CategorySerializer, ReviewSerializer, ProcessingTaskSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ logger = logging.getLogger(__name__)
 class ModelViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for AI models"""
     queryset = AIModel.objects.filter(is_active=True)
+    serializer_class = AIModelSerializer
     permission_classes = [AllowAny]
     authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
     
@@ -37,6 +39,7 @@ class ModelViewSet(viewsets.ReadOnlyModelViewSet):
 
 class ProcessingTaskViewSet(viewsets.ModelViewSet):
     """ViewSet for processing tasks"""
+    serializer_class = ProcessingTaskSerializer
     permission_classes = [IsAuthenticated]
     authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
     
@@ -52,6 +55,29 @@ class ProcessingTaskViewSet(viewsets.ModelViewSet):
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         
+        return queryset.order_by('-created_at')
+
+
+class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for categories"""
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+
+
+class ReviewViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for reviews"""
+    queryset = Review.objects.all()
+    serializer_class = ReviewSerializer
+    permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        model_id = self.request.query_params.get('model_id')
+        if model_id:
+            queryset = queryset.filter(model_id=model_id)
         return queryset.order_by('-created_at')
 
 

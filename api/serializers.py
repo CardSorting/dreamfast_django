@@ -4,7 +4,7 @@ API serializers for DreamFast Django
 from rest_framework import serializers
 from django.contrib.auth.models import User
 
-from models.models import AIModel, ModelArchitecture, ModelConfiguration, LoRAAdapter
+from models.models import AIModel, ModelArchitecture, ModelConfiguration, LoRAAdapter, Category, Review
 from processing.models import ProcessingTask
 from api.models import APIKey, UserProfile, GenerationHistory
 
@@ -17,9 +17,29 @@ class ModelArchitectureSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'display_name', 'description', 'created_at']
 
 
+class CategorySerializer(serializers.ModelSerializer):
+    """Serializer for categories"""
+    
+    class Meta:
+        model = Category
+        fields = ['id', 'name', 'icon', 'app_count', 'featured_apps', 'created_at', 'updated_at']
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    """Serializer for reviews"""
+    
+    class Meta:
+        model = Review
+        fields = [
+            'id', 'model', 'user_name', 'user_avatar', 'rating', 'title', 
+            'content', 'date', 'helpful', 'created_at', 'updated_at'
+        ]
+
+
 class AIModelSerializer(serializers.ModelSerializer):
     """Serializer for AI models"""
     architecture = ModelArchitectureSerializer(read_only=True)
+    category = CategorySerializer(read_only=True)
     architecture_name = serializers.CharField(source='architecture.name', read_only=True)
     recommended_resolutions_display = serializers.SerializerMethodField()
     cfg_range = serializers.SerializerMethodField()
@@ -28,8 +48,16 @@ class AIModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = AIModel
         fields = [
-            'id', 'name', 'architecture', 'architecture_name', 'file_path', 
-            'file_size_gb', 'is_fallback', 'is_active', 'recommended_resolutions',
+            # Frontend-compatible fields
+            'id', 'name', 'creator', 'category', 'model_type', 'base_model',
+            'description', 'long_description', 'version', 'images', 'tags', 
+            'trained_words', 'rating', 'rating_count', 'favorite_count', 
+            'comment_count', 'nsfw', 'is_featured', 'is_editor_choice', 
+            'is_trending', 'is_new_release', 'release_date', 'last_updated',
+            
+            # Backend-specific fields
+            'architecture', 'architecture_name', 'file_path', 'file_size_gb', 
+            'is_fallback', 'is_active', 'recommended_resolutions',
             'recommended_resolutions_display', 'recommended_cfg', 'cfg_range',
             'recommended_steps', 'steps_range', 'recommended_samplers',
             'prediction_type', 'default_prompts', 'loading_time_seconds',

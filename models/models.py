@@ -3,7 +3,52 @@ Django models for AI model management
 """
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.utils import timezone
 import json
+import uuid
+
+
+class Category(models.Model):
+    """Categories for organizing AI models"""
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=100, unique=True)
+    icon = models.CharField(max_length=50, default='folder')
+    app_count = models.PositiveIntegerField(default=0)
+    featured_apps = models.JSONField(default=list)  # List of featured model IDs
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['name']
+        verbose_name_plural = 'categories'
+    
+    def __str__(self):
+        return self.name
+
+
+class Review(models.Model):
+    """User reviews for AI models"""
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    model = models.ForeignKey('AIModel', on_delete=models.CASCADE, related_name='reviews')
+    user_name = models.CharField(max_length=100)
+    user_avatar = models.URLField(blank=True)
+    rating = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    date = models.CharField(max_length=50)  # String date for frontend compatibility
+    helpful = models.PositiveIntegerField(default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.user_name} - {self.model.name} ({self.rating}/5)"
 
 
 class ModelArchitecture(models.Model):
@@ -30,14 +75,46 @@ class ModelArchitecture(models.Model):
 class AIModel(models.Model):
     """AI models for image generation"""
     
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100, unique=True)
+    creator = models.CharField(max_length=100, default='Unknown')
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
     architecture = models.ForeignKey(ModelArchitecture, on_delete=models.CASCADE)
     file_path = models.CharField(max_length=500)
     file_size_gb = models.FloatField()
     is_fallback = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     
-    # Model metadata
+    # Model metadata (frontend-compatible)
+    description = models.TextField(default='')
+    long_description = models.TextField(default='')
+    version = models.CharField(max_length=20, default='1.0')
+    model_type = models.CharField(max_length=50, default='checkpoint')  # checkpoint, lora, etc.
+    base_model = models.CharField(max_length=50, default='stable-diffusion')  # sd15, sdxl, etc.
+    
+    # Frontend-specific fields
+    images = models.JSONField(default=list)  # List of image URLs
+    tags = models.JSONField(default=list)    # List of tags
+    trained_words = models.JSONField(default=list)  # List of trained trigger words
+    
+    # Ratings and stats (frontend-compatible)
+    rating = models.FloatField(default=0.0)
+    rating_count = models.PositiveIntegerField(default=0)
+    favorite_count = models.PositiveIntegerField(default=0)
+    comment_count = models.PositiveIntegerField(default=0)
+    
+    # Status flags (frontend-compatible)
+    nsfw = models.BooleanField(default=False)
+    is_featured = models.BooleanField(default=False)
+    is_editor_choice = models.BooleanField(default=False)
+    is_trending = models.BooleanField(default=False)
+    is_new_release = models.BooleanField(default=False)
+    
+    # Timestamps (frontend-compatible)
+    release_date = models.DateTimeField(default=timezone.now)
+    last_updated = models.DateTimeField(auto_now=True)
+    
+    # Model metadata (backend-specific)
     recommended_resolutions = models.JSONField(default=list)
     recommended_cfg = models.JSONField(default=dict)
     recommended_steps = models.JSONField(default=dict)

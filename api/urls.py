@@ -6,13 +6,15 @@ from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
 
 from api.views import (
-    ModelViewSet, ProcessingTaskViewSet
+    ModelViewSet, ProcessingTaskViewSet, CategoryViewSet, ReviewViewSet
 )
 
 # Create router
 router = DefaultRouter()
 router.register(r'models', ModelViewSet, basename='model')
 router.register(r'tasks', ProcessingTaskViewSet, basename='task')
+router.register(r'categories', CategoryViewSet, basename='category')
+router.register(r'reviews', ReviewViewSet, basename='review')
 
 urlpatterns = [
     # API v1 routes
