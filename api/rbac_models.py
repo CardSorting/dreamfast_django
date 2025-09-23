@@ -124,9 +124,9 @@ class UserPermission(models.Model):
     """Direct user permissions (bypassing roles)"""
     
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_permissions')
-    permission = models.ForeignKey(Permission, on_delete=models.CASCADE, related_name='user_permissions')
-    granted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='granted_permissions')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='rbac_user_permissions')
+    permission = models.ForeignKey(Permission, on_delete=models.CASCADE, related_name='rbac_user_permissions')
+    granted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='rbac_granted_permissions')
     
     # Permission metadata
     granted_at = models.DateTimeField(auto_now_add=True)

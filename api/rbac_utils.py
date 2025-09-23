@@ -86,12 +86,12 @@ class RBACService:
             
             # Get direct permissions
             direct_permissions = Permission.objects.filter(
-                user_permissions__user=user,
-                user_permissions__expires_at__isnull=True
+                rbac_user_permissions__user=user,
+                rbac_user_permissions__expires_at__isnull=True
             ).union(
                 Permission.objects.filter(
-                    user_permissions__user=user,
-                    user_permissions__expires_at__gt=timezone.now()
+                    rbac_user_permissions__user=user,
+                    rbac_user_permissions__expires_at__gt=timezone.now()
                 )
             )
             
