@@ -125,8 +125,17 @@ def generate_image_api(request):
     try:
         import json
 
+        # Debug session information
+        logger.warning(f"🔍 Django generate_image_api called")
+        logger.warning(f"🔍 User: {request.user}")
+        logger.warning(f"🔍 User authenticated: {request.user.is_authenticated}")
+        logger.warning(f"🔍 Session key: {request.session.session_key}")
+        logger.warning(f"🔍 Session data: {dict(request.session)}")
+        logger.warning(f"🔍 Request cookies: {request.COOKIES}")
+
         # Check authentication
         if not request.user.is_authenticated:
+            logger.warning(f"❌ Authentication failed for user: {request.user}")
             return JsonResponse(
                 {"error": "Authentication required for image generation"}, status=401
             )
@@ -291,6 +300,42 @@ def task_status_api(request, task_id):
 
 
 # Health check endpoint
+@csrf_exempt
+@require_http_methods(["GET"])
+def test_session(request):
+    """Test endpoint to debug session authentication"""
+    try:
+        logger.warning(f"🧪 Test session endpoint called")
+        logger.warning(f"🧪 User: {request.user}")
+        logger.warning(f"🧪 User authenticated: {request.user.is_authenticated}")
+        logger.warning(f"🧪 Session key: {request.session.session_key}")
+        logger.warning(f"🧪 Session data: {dict(request.session)}")
+        logger.warning(f"🧪 Request cookies: {request.COOKIES}")
+        
+        if request.user.is_authenticated:
+            return JsonResponse({
+                "success": True,
+                "user": {
+                    "id": request.user.id,
+                    "username": request.user.username,
+                    "email": request.user.email,
+                },
+                "session_key": request.session.session_key,
+                "session_data": dict(request.session),
+            })
+        else:
+            return JsonResponse({
+                "success": False,
+                "error": "Not authenticated",
+                "session_key": request.session.session_key,
+                "cookies": dict(request.COOKIES),
+            }, status=401)
+            
+    except Exception as e:
+        logger.error(f"❌ Test session error: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
+
+
 @csrf_exempt
 @require_http_methods(["GET"])
 def health_check(request):
@@ -671,7 +716,8 @@ def django_login(request):
                 # Log the user in
                 login(request, user)
                 
-                return JsonResponse({
+                # Create response with session cookie
+                response = JsonResponse({
                     "success": True,
                     "user": {
                         "id": user.id,
@@ -683,6 +729,11 @@ def django_login(request):
                         "is_active": user.is_active,
                     }
                 })
+                
+                # Ensure session cookie is set
+                request.session.save()
+                
+                return response
             else:
                 return JsonResponse(
                     {"error": "Account is disabled"}, status=403

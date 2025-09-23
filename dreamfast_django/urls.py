@@ -34,6 +34,7 @@ from api.views import (
     health_check,
     list_models_api,
     task_status_api,
+    test_session,
 )
 
 urlpatterns = [
@@ -57,6 +58,8 @@ urlpatterns = [
     path("api/task/<str:task_id>/", task_status_api, name="task_status_api"),
     # Health check
     path("api/health/", health_check, name="health_check"),
+    # Test session endpoint
+    path("api/test-session/", test_session, name="test_session"),
     # Dashboard
     path("dashboard/", dashboard, name="dashboard"),
     # Root redirect to dashboard
