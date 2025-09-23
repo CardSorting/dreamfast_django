@@ -710,6 +710,30 @@ def django_logout(request):
 
 
 @csrf_exempt
+@require_http_methods(["GET"])
+def django_user(request):
+    """Django user endpoint for session-based authentication"""
+    try:
+        if request.user.is_authenticated:
+            return JsonResponse({
+                "id": request.user.id,
+                "username": request.user.username,
+                "email": request.user.email,
+                "first_name": request.user.first_name,
+                "last_name": request.user.last_name,
+                "is_staff": request.user.is_staff,
+                "is_active": request.user.is_active,
+            })
+        else:
+            return JsonResponse(
+                {"error": "Authentication required"}, status=403
+            )
+    except Exception as e:
+        logger.error(f"❌ User endpoint error: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
+
+
+@csrf_exempt
 @require_http_methods(["POST"])
 def django_register(request):
     """Django user registration endpoint"""

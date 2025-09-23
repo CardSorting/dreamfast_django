@@ -22,6 +22,7 @@ from api.views import (
     django_login,
     django_logout,
     django_register,
+    django_user,
     health_check,
 )
 
@@ -50,6 +51,8 @@ urlpatterns = [
     path("auth/logout/", django_logout, name="api_v1_logout"),
     path("auth/register/", django_register, name="api_v1_register"),
     path("auth/token/", obtain_auth_token, name="api_token_auth"),
+    # Session-based user endpoint
+    path("user/", django_user, name="api_v1_user"),
     # Admin API routes
     path("admin/", include("api.admin_urls")),
     # API info

@@ -332,6 +332,10 @@ CACHES = {
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
 SESSION_COOKIE_AGE = 86400  # 24 hours
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = False  # Set to True in production with HTTPS
+SESSION_COOKIE_SAMESITE = "Lax"  # Allow cross-origin requests
+SESSION_COOKIE_DOMAIN = None  # Allow cookies for localhost
 
 # Security settings
 SECURE_BROWSER_XSS_FILTER = True
