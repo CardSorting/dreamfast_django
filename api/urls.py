@@ -41,6 +41,8 @@ urlpatterns = [
     path("", include(router.urls)),
     # Authentication
     path("auth/token/", obtain_auth_token, name="api_token_auth"),
+    # Admin API routes
+    path("admin/", include("api.admin_urls")),
     # API info
     path(
         "info/",
@@ -61,6 +63,7 @@ urlpatterns = [
                 "generate": "/api/v1/generate/",
                 "generate_legacy": "/api/generate/",
                 "health": "/api/health/",
+                "admin": "/api/v1/admin/",
             },
         }),
         name="api_info",
