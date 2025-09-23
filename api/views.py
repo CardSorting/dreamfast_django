@@ -17,7 +17,9 @@ from models.models import AIModel, ModelConfiguration, Category, Review
 from processing.models import ProcessingTask
 from processing.services import ProcessingService, process_image_generation_task
 from api.authentication import APIKeyAuthentication
-from api.serializers import AIModelSerializer, CategorySerializer, ReviewSerializer, ProcessingTaskSerializer
+from api.serializers import AIModelSerializer, CategorySerializer, ReviewSerializer, ProcessingTaskSerializer, UserSerializer, UserProfileSerializer
+from api.models import UserProfile
+from django.contrib.auth.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -317,3 +319,44 @@ def dashboard(request):
     }
     
     return render(request, 'dashboard.html', context)
+
+
+class UserViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for current user"""
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        return User.objects.filter(id=self.request.user.id)
+    
+    def list(self, request, *args, **kwargs):
+        """Return current user data"""
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data)
+
+
+class UserProfileViewSet(viewsets.ModelViewSet):
+    """ViewSet for user profiles"""
+    serializer_class = UserProfileSerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        return UserProfile.objects.filter(user=self.request.user)
+    
+    def list(self, request, *args, **kwargs):
+        """Return current user's profile"""
+        try:
+            profile = UserProfile.objects.get(user=request.user)
+            serializer = self.get_serializer(profile)
+            return Response(serializer.data)
+        except UserProfile.DoesNotExist:
+            # Create profile if it doesn't exist
+            profile = UserProfile.objects.create(user=request.user)
+            serializer = self.get_serializer(profile)
+            return Response(serializer.data)
+    
+    def retrieve(self, request, *args, **kwargs):
+        """Return current user's profile"""
+        return self.list(request, *args, **kwargs)
