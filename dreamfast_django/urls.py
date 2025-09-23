@@ -39,6 +39,9 @@ urlpatterns = [
     # API v1
     path('api/v1/', include('api.urls')),
     
+    # RBAC API endpoints (for Next.js frontend)
+    path('api/', include('api.rbac_urls')),
+    
     # Legacy CLI-compatible endpoints
     path('api/generate/', generate_image_api, name='generate_image_api'),
     path('api/models/', list_models_api, name='list_models_api'),
