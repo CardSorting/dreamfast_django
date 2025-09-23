@@ -8,7 +8,8 @@ from django.http import JsonResponse
 
 from api.views import (
     ModelViewSet, ProcessingTaskViewSet, CategoryViewSet, ReviewViewSet,
-    UserViewSet, UserProfileViewSet
+    UserViewSet, UserProfileViewSet, APIKeyViewSet, GenerationHistoryViewSet,
+    SearchViewSet
 )
 
 # Create router
@@ -19,6 +20,9 @@ router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'reviews', ReviewViewSet, basename='review')
 router.register(r'user', UserViewSet, basename='user')
 router.register(r'user/profile', UserProfileViewSet, basename='userprofile')
+router.register(r'api-keys', APIKeyViewSet, basename='apikey')
+router.register(r'generation-history', GenerationHistoryViewSet, basename='generationhistory')
+router.register(r'search', SearchViewSet, basename='search')
 
 urlpatterns = [
     # API v1 routes
@@ -39,6 +43,9 @@ urlpatterns = [
             'reviews': '/api/v1/reviews/',
             'user': '/api/v1/user/',
             'user_profile': '/api/v1/user/profile/',
+            'api_keys': '/api/v1/api-keys/',
+            'generation_history': '/api/v1/generation-history/',
+            'search': '/api/v1/search/',
             'generate': '/api/generate/',
             'health': '/api/health/',
         }

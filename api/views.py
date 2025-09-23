@@ -7,6 +7,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
+from django.db import models
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -17,8 +18,8 @@ from models.models import AIModel, ModelConfiguration, Category, Review
 from processing.models import ProcessingTask
 from processing.services import ProcessingService, process_image_generation_task
 from api.authentication import APIKeyAuthentication
-from api.serializers import AIModelSerializer, CategorySerializer, ReviewSerializer, ProcessingTaskSerializer, UserSerializer, UserProfileSerializer
-from api.models import UserProfile
+from api.serializers import AIModelSerializer, CategorySerializer, ReviewSerializer, ProcessingTaskSerializer, UserSerializer, UserProfileSerializer, APIKeySerializer, GenerationHistorySerializer
+from api.models import UserProfile, APIKey, GenerationHistory
 from django.contrib.auth.models import User
 
 logger = logging.getLogger(__name__)
@@ -360,3 +361,100 @@ class UserProfileViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         """Return current user's profile"""
         return self.list(request, *args, **kwargs)
+
+
+class APIKeyViewSet(viewsets.ModelViewSet):
+    """ViewSet for API keys"""
+    serializer_class = APIKeySerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        return APIKey.objects.filter(user=self.request.user)
+    
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class GenerationHistoryViewSet(viewsets.ModelViewSet):
+    """ViewSet for generation history"""
+    serializer_class = GenerationHistorySerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def get_queryset(self):
+        queryset = GenerationHistory.objects.filter(user=self.request.user)
+        
+        # Filter by favorite status
+        is_favorite = self.request.query_params.get('is_favorite')
+        if is_favorite is not None:
+            queryset = queryset.filter(is_favorite=is_favorite.lower() == 'true')
+        
+        # Filter by public status
+        is_public = self.request.query_params.get('is_public')
+        if is_public is not None:
+            queryset = queryset.filter(is_public=is_public.lower() == 'true')
+        
+        return queryset.order_by('-created_at')
+    
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class SearchViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for search functionality"""
+    permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def list(self, request, *args, **kwargs):
+        """Search across models, categories, and reviews"""
+        query = request.query_params.get('q', '').strip()
+        
+        if not query:
+            return Response({
+                'models': [],
+                'categories': [],
+                'reviews': [],
+                'query': query,
+                'total_results': 0
+            })
+        
+        results = {
+            'models': [],
+            'categories': [],
+            'reviews': [],
+            'query': query,
+            'total_results': 0
+        }
+        
+        # Search models
+        from django.db.models import Q
+        models = AIModel.objects.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(creator__icontains=query) |
+            Q(tags__icontains=query)
+        ).filter(is_active=True)[:10]
+        
+        results['models'] = AIModelSerializer(models, many=True).data
+        
+        # Search categories
+        categories = Category.objects.filter(
+            Q(name__icontains=query)
+        )[:10]
+        
+        results['categories'] = CategorySerializer(categories, many=True).data
+        
+        # Search reviews
+        reviews = Review.objects.filter(
+            Q(title__icontains=query) |
+            Q(content__icontains=query) |
+            Q(user_name__icontains=query)
+        )[:10]
+        
+        results['reviews'] = ReviewSerializer(reviews, many=True).data
+        
+        # Calculate total results
+        results['total_results'] = len(results['models']) + len(results['categories']) + len(results['reviews'])
+        
+        return Response(results)
