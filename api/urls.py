@@ -19,6 +19,10 @@ from api.views import (
     SearchViewSet,
     UserProfileViewSet,
     UserViewSet,
+    django_login,
+    django_logout,
+    django_register,
+    health_check,
 )
 
 # Create router
@@ -39,7 +43,12 @@ router.register(r"generate", ImageGenerationViewSet, basename="generate")
 urlpatterns = [
     # API v1 routes
     path("", include(router.urls)),
+    # Health check endpoint
+    path("health/", health_check, name="api_v1_health"),
     # Authentication
+    path("auth/login/", django_login, name="api_v1_login"),
+    path("auth/logout/", django_logout, name="api_v1_logout"),
+    path("auth/register/", django_register, name="api_v1_register"),
     path("auth/token/", obtain_auth_token, name="api_token_auth"),
     # Admin API routes
     path("admin/", include("api.admin_urls")),
@@ -62,7 +71,11 @@ urlpatterns = [
                 "search": "/api/v1/search/",
                 "generate": "/api/v1/generate/",
                 "generate_legacy": "/api/generate/",
-                "health": "/api/health/",
+                "health": "/api/v1/health/",
+                "health_legacy": "/api/health/",
+                "auth_login": "/api/v1/auth/login/",
+                "auth_logout": "/api/v1/auth/logout/",
+                "auth_register": "/api/v1/auth/register/",
                 "admin": "/api/v1/admin/",
             },
         }),

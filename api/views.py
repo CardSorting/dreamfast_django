@@ -10,6 +10,7 @@ from rest_framework.authentication import SessionAuthentication, TokenAuthentica
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import models
@@ -638,3 +639,140 @@ class ImageGenerationViewSet(viewsets.ViewSet):
         except Exception as e:
             logger.error(f"❌ Image generation error: {e}")
             return Response({"error": str(e)}, status=500)
+
+
+# Authentication endpoints for Next.js frontend
+@csrf_exempt
+@require_http_methods(["POST"])
+def django_login(request):
+    """Django login endpoint for session-based authentication"""
+    try:
+        import json
+        
+        # Parse request data
+        if request.content_type == "application/json":
+            data = json.loads(request.body)
+        else:
+            data = request.POST
+        
+        username = data.get("username")
+        password = data.get("password")
+        
+        if not username or not password:
+            return JsonResponse(
+                {"error": "Username and password are required"}, status=400
+            )
+        
+        # Authenticate user
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            if user.is_active:
+                # Log the user in
+                login(request, user)
+                
+                return JsonResponse({
+                    "success": True,
+                    "user": {
+                        "id": user.id,
+                        "username": user.username,
+                        "email": user.email,
+                        "first_name": user.first_name,
+                        "last_name": user.last_name,
+                        "is_staff": user.is_staff,
+                        "is_active": user.is_active,
+                    }
+                })
+            else:
+                return JsonResponse(
+                    {"error": "Account is disabled"}, status=403
+                )
+        else:
+            return JsonResponse(
+                {"error": "Invalid username or password"}, status=401
+            )
+            
+    except Exception as e:
+        logger.error(f"❌ Login error: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def django_logout(request):
+    """Django logout endpoint for session-based authentication"""
+    try:
+        logout(request)
+        return JsonResponse({"success": True})
+    except Exception as e:
+        logger.error(f"❌ Logout error: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def django_register(request):
+    """Django user registration endpoint"""
+    try:
+        import json
+        
+        # Parse request data
+        if request.content_type == "application/json":
+            data = json.loads(request.body)
+        else:
+            data = request.POST
+        
+        username = data.get("username")
+        email = data.get("email")
+        password = data.get("password")
+        first_name = data.get("first_name", "")
+        last_name = data.get("last_name", "")
+        
+        # Validate required fields
+        if not username or not email or not password:
+            return JsonResponse(
+                {"error": "Username, email, and password are required"}, status=400
+            )
+        
+        # Check if user already exists
+        if User.objects.filter(username=username).exists():
+            return JsonResponse(
+                {"error": "Username already exists"}, status=400
+            )
+        
+        if User.objects.filter(email=email).exists():
+            return JsonResponse(
+                {"error": "Email already exists"}, status=400
+            )
+        
+        # Create new user
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name
+        )
+        
+        # Create user profile
+        from api.models import UserProfile
+        UserProfile.objects.create(user=user)
+        
+        logger.info(f"✅ New user registered: {username} ({email})")
+        
+        return JsonResponse({
+            "success": True,
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "is_staff": user.is_staff,
+                "is_active": user.is_active,
+            }
+        })
+        
+    except Exception as e:
+        logger.error(f"❌ Registration error: {e}")
+        return JsonResponse({"error": str(e)}, status=500)
