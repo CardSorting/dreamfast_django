@@ -80,6 +80,7 @@ class AIModelSerializer(serializers.ModelSerializer):
             # Frontend-compatible fields
             "id",
             "name",
+            "slug",
             "creator",
             "category",
             "model_type",

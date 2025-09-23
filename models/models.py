@@ -8,6 +8,7 @@ import uuid
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.text import slugify
 
 
 class Category(models.Model):
@@ -83,6 +84,7 @@ class AIModel(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, null=True, blank=True)
     creator = models.CharField(max_length=100, default="Unknown")
     category = models.ForeignKey(
         Category, on_delete=models.SET_NULL, null=True, blank=True
@@ -145,6 +147,18 @@ class AIModel(models.Model):
 
     class Meta:
         ordering = ["-is_fallback", "name"]
+
+    def save(self, *args, **kwargs):
+        """Override save to auto-generate slug from name"""
+        if not self.slug:
+            base_slug = slugify(self.name)
+            slug = base_slug
+            counter = 1
+            while AIModel.objects.filter(slug=slug).exclude(id=self.id).exists():
+                slug = f'{base_slug}-{counter}'
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.architecture.display_name})"
