@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 import os
 from pathlib import Path
+
 from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -22,83 +23,87 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me-in-production')
+SECRET_KEY = config("SECRET_KEY", default="django-insecure-change-me-in-production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG', default=True, cast=bool)
+DEBUG = config("DEBUG", default=True, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=lambda v: [s.strip() for s in v.split(',')])
+ALLOWED_HOSTS = config(
+    "ALLOWED_HOSTS",
+    default="localhost,127.0.0.1",
+    cast=lambda v: [s.strip() for s in v.split(",")],
+)
 
 
 # Application definition
 
 DJANGO_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
 ]
 
 THIRD_PARTY_APPS = [
-    'rest_framework',
-    'corsheaders',
-    'django_celery_beat',
-    'django_celery_results',
-    'channels',
+    "rest_framework",
+    "corsheaders",
+    "django_celery_beat",
+    "django_celery_results",
+    "channels",
 ]
 
 LOCAL_APPS = [
-    'models',
-    'diffusion',
-    'processing',
-    'api',
+    "models",
+    "diffusion",
+    "processing",
+    "api",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'api.middleware.APILoggingMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "api.middleware.APILoggingMiddleware",
 ]
 
-ROOT_URLCONF = 'dreamfast_django.urls'
+ROOT_URLCONF = "dreamfast_django.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'dreamfast_django.wsgi.application'
-ASGI_APPLICATION = 'dreamfast_django.asgi.application'
+WSGI_APPLICATION = "dreamfast_django.wsgi.application"
+ASGI_APPLICATION = "dreamfast_django.asgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
 
@@ -111,16 +116,18 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": (
+            "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+        ),
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -128,9 +135,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -140,66 +147,72 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
-    BASE_DIR / 'static',
+    BASE_DIR / "static",
 ]
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Django REST Framework
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.TokenAuthentication',
-        'api.authentication.APIKeyAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
+        "api.authentication.APIKeyAuthentication",
     ],
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20,
-    'DEFAULT_FILTER_BACKENDS': [
-        'django_filters.rest_framework.DjangoFilterBackend',
-        'rest_framework.filters.SearchFilter',
-        'rest_framework.filters.OrderingFilter',
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
     ],
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
     ],
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
     ],
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/hour',
-        'user': '1000/hour',
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "100/hour",
+        "user": "1000/hour",
     },
 }
 
 # CORS settings
-CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:3000,http://127.0.0.1:3000', cast=lambda v: [s.strip() for s in v.split(',')])
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default="http://localhost:3000,http://127.0.0.1:3000",
+    cast=lambda v: [s.strip() for s in v.split(",")],
+)
 CORS_ALLOW_CREDENTIALS = True
 
 # Celery Configuration
 # Using database backend instead of Redis for environments where Redis is not available
-CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='db+sqlite:///db.sqlite3')
-CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='db+sqlite:///db.sqlite3')
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
+CELERY_BROKER_URL = config("CELERY_BROKER_URL", default="db+sqlite:///db.sqlite3")
+CELERY_RESULT_BACKEND = config(
+    "CELERY_RESULT_BACKEND", default="db+sqlite:///db.sqlite3"
+)
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 
 # Celery task settings
-CELERY_TASK_ALWAYS_EAGER = config('CELERY_TASK_ALWAYS_EAGER', default=False, cast=bool)
+CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=False, cast=bool)
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_ACKS_LATE = True
@@ -208,105 +221,100 @@ CELERY_WORKER_DISABLE_RATE_LIMITS = True
 # Channels for WebSocket support
 # Using in-memory channel layer instead of Redis for environments where Redis is not available
 CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
     },
 }
 
 # DreamFast specific settings
 DREAMFAST = {
     # Model paths
-    'MODEL_BASE_PATH': config('MODEL_BASE_PATH', default=str(BASE_DIR / 'models')),
-    'OUTPUT_PATH': config('OUTPUT_PATH', default=str(MEDIA_ROOT / 'generated')),
-    'TEMP_PATH': config('TEMP_PATH', default=str(BASE_DIR / 'temp')),
-    
+    "MODEL_BASE_PATH": config("MODEL_BASE_PATH", default=str(BASE_DIR / "models")),
+    "OUTPUT_PATH": config("OUTPUT_PATH", default=str(MEDIA_ROOT / "generated")),
+    "TEMP_PATH": config("TEMP_PATH", default=str(BASE_DIR / "temp")),
     # Device configuration
-    'DEFAULT_DEVICE': config('DEFAULT_DEVICE', default='auto'),
-    'ENABLE_GPU': config('ENABLE_GPU', default=True, cast=bool),
-    'GPU_MEMORY_LIMIT_GB': config('GPU_MEMORY_LIMIT_GB', default=8, cast=float),
-    
+    "DEFAULT_DEVICE": config("DEFAULT_DEVICE", default="auto"),
+    "ENABLE_GPU": config("ENABLE_GPU", default=True, cast=bool),
+    "GPU_MEMORY_LIMIT_GB": config("GPU_MEMORY_LIMIT_GB", default=8, cast=float),
     # Processing limits
-    'MAX_CONCURRENT_TASKS': config('MAX_CONCURRENT_TASKS', default=4, cast=int),
-    'MAX_QUEUE_SIZE': config('MAX_QUEUE_SIZE', default=100, cast=int),
-    'MAX_IMAGE_SIZE': config('MAX_IMAGE_SIZE', default=2048, cast=int),
-    
+    "MAX_CONCURRENT_TASKS": config("MAX_CONCURRENT_TASKS", default=4, cast=int),
+    "MAX_QUEUE_SIZE": config("MAX_QUEUE_SIZE", default=100, cast=int),
+    "MAX_IMAGE_SIZE": config("MAX_IMAGE_SIZE", default=2048, cast=int),
     # Timeouts
-    'MODEL_LOADING_TIMEOUT': config('MODEL_LOADING_TIMEOUT', default=300, cast=int),
-    'INFERENCE_TIMEOUT': config('INFERENCE_TIMEOUT', default=600, cast=int),
-    'WAI2X_TIMEOUT': config('WAI2X_TIMEOUT', default=300, cast=int),
-    
+    "MODEL_LOADING_TIMEOUT": config("MODEL_LOADING_TIMEOUT", default=300, cast=int),
+    "INFERENCE_TIMEOUT": config("INFERENCE_TIMEOUT", default=600, cast=int),
+    "WAI2X_TIMEOUT": config("WAI2X_TIMEOUT", default=300, cast=int),
     # Waifu2x settings
-    'WAI2X_ENABLED': config('WAI2X_ENABLED', default=True, cast=bool),
-    'WAI2X_FALLBACK_ENABLED': config('WAI2X_FALLBACK_ENABLED', default=True, cast=bool),
-    'WAI2X_MAX_SCALE': config('WAI2X_MAX_SCALE', default=4.0, cast=float),
-    
+    "WAI2X_ENABLED": config("WAI2X_ENABLED", default=True, cast=bool),
+    "WAI2X_FALLBACK_ENABLED": config("WAI2X_FALLBACK_ENABLED", default=True, cast=bool),
+    "WAI2X_MAX_SCALE": config("WAI2X_MAX_SCALE", default=4.0, cast=float),
     # Performance optimization
-    'ENABLE_ATTENTION_SLICING': config('ENABLE_ATTENTION_SLICING', default=True, cast=bool),
-    'ENABLE_XFORMERS': config('ENABLE_XFORMERS', default=True, cast=bool),
-    'ENABLE_CPU_OFFLOAD': config('ENABLE_CPU_OFFLOAD', default=True, cast=bool),
-    
+    "ENABLE_ATTENTION_SLICING": config(
+        "ENABLE_ATTENTION_SLICING", default=True, cast=bool
+    ),
+    "ENABLE_XFORMERS": config("ENABLE_XFORMERS", default=True, cast=bool),
+    "ENABLE_CPU_OFFLOAD": config("ENABLE_CPU_OFFLOAD", default=True, cast=bool),
     # Security
-    'ALLOWED_IMAGE_FORMATS': ['PNG', 'JPEG', 'WEBP'],
-    'MAX_FILE_SIZE_MB': config('MAX_FILE_SIZE_MB', default=50, cast=int),
-    
+    "ALLOWED_IMAGE_FORMATS": ["PNG", "JPEG", "WEBP"],
+    "MAX_FILE_SIZE_MB": config("MAX_FILE_SIZE_MB", default=50, cast=int),
     # API settings
-    'API_RATE_LIMIT_PER_HOUR': config('API_RATE_LIMIT_PER_HOUR', default=100, cast=int),
-    'API_RATE_LIMIT_PER_DAY': config('API_RATE_LIMIT_PER_DAY', default=1000, cast=int),
+    "API_RATE_LIMIT_PER_HOUR": config("API_RATE_LIMIT_PER_HOUR", default=100, cast=int),
+    "API_RATE_LIMIT_PER_DAY": config("API_RATE_LIMIT_PER_DAY", default=1000, cast=int),
 }
 
 # Logging configuration
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
+            "style": "{",
         },
-        'simple': {
-            'format': '{levelname} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
-            'formatter': 'verbose',
-        },
-        'console': {
-            'level': 'DEBUG',
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-        },
-        'dreamfast_file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'dreamfast.log',
-            'formatter': 'verbose',
+        "simple": {
+            "format": "{levelname} {message}",
+            "style": "{",
         },
     },
-    'loggers': {
-        'django': {
-            'handlers': ['file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
+    "handlers": {
+        "file": {
+            "level": "INFO",
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "logs" / "django.log",
+            "formatter": "verbose",
         },
-        'dreamfast': {
-            'handlers': ['dreamfast_file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
+        "console": {
+            "level": "DEBUG",
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
         },
-        'processing': {
-            'handlers': ['dreamfast_file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
+        "dreamfast_file": {
+            "level": "INFO",
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "logs" / "dreamfast.log",
+            "formatter": "verbose",
         },
-        'diffusion': {
-            'handlers': ['dreamfast_file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["file", "console"],
+            "level": "INFO",
+            "propagate": True,
+        },
+        "dreamfast": {
+            "handlers": ["dreamfast_file", "console"],
+            "level": "INFO",
+            "propagate": True,
+        },
+        "processing": {
+            "handlers": ["dreamfast_file", "console"],
+            "level": "INFO",
+            "propagate": True,
+        },
+        "diffusion": {
+            "handlers": ["dreamfast_file", "console"],
+            "level": "INFO",
+            "propagate": True,
         },
     },
 }
@@ -314,32 +322,34 @@ LOGGING = {
 # Cache configuration
 # Using database cache backend instead of Redis for environments where Redis is not available
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
-        'LOCATION': 'cache_table',
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache_table",
     }
 }
 
 # Session configuration
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-SESSION_CACHE_ALIAS = 'default'
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "default"
 SESSION_COOKIE_AGE = 86400  # 24 hours
 
 # Security settings
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'DENY'
+X_FRAME_OPTIONS = "DENY"
 
 # Email configuration
-EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
-EMAIL_HOST = config('EMAIL_HOST', default='')
-EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
-EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
-EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@dreamfast.ai')
+EMAIL_BACKEND = config(
+    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@dreamfast.ai")
 
 # Create necessary directories
-os.makedirs(DREAMFAST['OUTPUT_PATH'], exist_ok=True)
-os.makedirs(DREAMFAST['TEMP_PATH'], exist_ok=True)
-os.makedirs(BASE_DIR / 'logs', exist_ok=True)
+os.makedirs(DREAMFAST["OUTPUT_PATH"], exist_ok=True)
+os.makedirs(DREAMFAST["TEMP_PATH"], exist_ok=True)
+os.makedirs(BASE_DIR / "logs", exist_ok=True)

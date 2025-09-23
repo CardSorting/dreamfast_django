@@ -1,0 +1,47 @@
+[flake8]
+max-line-length = 88
+extend-ignore = E203,E501,W503,E402,F401,F841
+exclude = 
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    env,
+    .env,
+    migrations,
+    node_modules,
+    .pytest_cache,
+    .mypy_cache,
+    build,
+    dist,
+    *.egg-info,
+    .coverage,
+    htmlcov,
+    .tox,
+    .cache,
+    .DS_Store,
+    temp,
+    logs,
+    media,
+    static,
+    db.sqlite3,
+    *.log
+per-file-ignores =
+    */migrations/*.py:E501,F401,F841,C901
+    */settings.py:E501,F401
+    test_*.py:F401,F811,E501
+    tests/*.py:F401,F811,E501
+    */management/commands/*.py:E501,F401
+    __init__.py:F401
+    admin.py:E501,F401
+    models.py:E501,F401
+    views.py:E501,F401
+    serializers.py:E501,F401
+    urls.py:E501,F401
+max-complexity = 12
+select = C,E,F,W,B
+ignore = E203,E501,W503,E722,E741,W504,B008,B006,B904,B905,B950
+enable-extensions = B,C,E,F,W
+docstring-convention = google
+import-order-style = google
+application-import-names = api,diffusion,models,processing,dreamfast_django

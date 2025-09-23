@@ -1,0 +1,74 @@
+[MASTER]
+load-plugins=pylint_django
+django-settings-module=dreamfast_django.settings
+ignore-paths=^.*/migrations/.*$
+
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    missing-function-docstring,
+    missing-class-docstring,
+    too-few-public-methods,
+    too-many-arguments,
+    unused-argument,
+    invalid-name,
+    import-outside-toplevel,
+    broad-except,
+    redefined-outer-name,
+    unused-variable,
+    line-too-long,
+    trailing-whitespace,
+    fixme,
+    consider-using-f-string,
+    use-dict-literal,
+    consider-using-dict-comprehension
+
+[FORMAT]
+max-line-length=88
+indent-string='    '
+expected-line-ending-format=LF
+
+[DESIGN]
+max-args=8
+max-locals=20
+max-returns=6
+max-branches=15
+max-statements=60
+max-attributes=15
+max-public-methods=20
+max-bool-expr=5
+max-nested-blocks=5
+max-parents=7
+
+[VARIABLES]
+dummy-variables-rgx=_+$|(_[a-zA-Z0-9_]*[a-zA-Z0-9]+?$)|dummy|^ignored_|^unused_
+callbacks=cb_|_cb
+
+[SPELLING]
+spelling-ignore-words=
+    django,api,url,urls,serializer,serializers,admin,models,views,apps,
+    middleware,authentication,rbac,permissions,roles,users,profiles,
+    diffusion,processing,waifu2x,realesrgan,basicsr,gfpgan,transformers,
+    diffusers,accelerate,huggingface,safetensors,torch,torchvision,
+    opencv,opencv-python,pillow,numpy,scipy,matplotlib,seaborn,pandas,
+    celery,redis,postgresql,sqlite,psycopg2,decouple,channels,asgi,wsgi,
+    gunicorn,uvicorn,pytest,flake8,black,isort,mypy,pylint,pre-commit
+
+[LOGGING]
+logging-modules=logging
+
+[TYPECHECK]
+ignored-modules=
+    django,celery,PIL,cv2,numpy,torch,diffusers,transformers,accelerate,
+    xformers,realesrgan,basicsr,gfpgan,matplotlib,seaborn,pandas,redis,
+    psycopg2,channels,gunicorn,uvicorn
+
+[REFACTORING]
+max-nested-blocks=5
+max-parents=7
+
+[SIMILARITIES]
+min-similarity-lines=4
+ignore-comments=yes
+ignore-docstrings=yes
+ignore-imports=no

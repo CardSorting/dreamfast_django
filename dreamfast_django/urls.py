@@ -14,62 +14,69 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
-from django.urls import path, include
+
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
 from django.http import HttpResponseRedirect
-from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from django.urls import include, path
 
 # API URLs
 from api.views import (
-    generate_image_api, list_models_api, task_status_api, 
-    health_check, dashboard
+    dashboard,
+    generate_image_api,
+    health_check,
+    list_models_api,
+    task_status_api,
 )
 
 urlpatterns = [
     # Admin
-    path('admin/', admin.site.urls),
-    
+    path("admin/", admin.site.urls),
     # API Documentation
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
-    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
-    
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
     # API v1
-    path('api/v1/', include('api.urls')),
-    
+    path("api/v1/", include("api.urls")),
     # RBAC API endpoints (for Next.js frontend)
-    path('api/', include('api.rbac_urls')),
-    
+    path("api/", include("api.rbac_urls")),
     # Legacy CLI-compatible endpoints
-    path('api/generate/', generate_image_api, name='generate_image_api'),
-    path('api/models/', list_models_api, name='list_models_api'),
-    path('api/task/<str:task_id>/', task_status_api, name='task_status_api'),
-    
+    path("api/generate/", generate_image_api, name="generate_image_api"),
+    path("api/models/", list_models_api, name="list_models_api"),
+    path("api/task/<str:task_id>/", task_status_api, name="task_status_api"),
     # Health check
-    path('api/health/', health_check, name='health_check'),
-    
+    path("api/health/", health_check, name="health_check"),
     # Dashboard
-    path('dashboard/', dashboard, name='dashboard'),
-    
+    path("dashboard/", dashboard, name="dashboard"),
     # Root redirect to dashboard
-    path('', lambda request: HttpResponseRedirect('/dashboard/'), name='home'),
+    path("", lambda request: HttpResponseRedirect("/dashboard/"), name="home"),
 ]
 
 # Add media files serving in development
 if settings.DEBUG:
-    from django.views.static import serve
     from django.urls import re_path
-    
+    from django.views.static import serve
+
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    
+
     # Debug toolbar (if installed)
     try:
         import debug_toolbar
+
         urlpatterns = [
-            path('__debug__/', include(debug_toolbar.urls)),
+            path("__debug__/", include(debug_toolbar.urls)),
         ] + urlpatterns
     except ImportError:
         pass
