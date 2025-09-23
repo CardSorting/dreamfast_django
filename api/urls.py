@@ -9,7 +9,7 @@ from django.http import JsonResponse
 from api.views import (
     ModelViewSet, ProcessingTaskViewSet, CategoryViewSet, ReviewViewSet,
     UserViewSet, UserProfileViewSet, APIKeyViewSet, GenerationHistoryViewSet,
-    SearchViewSet
+    SearchViewSet, ImageGenerationViewSet
 )
 
 # Create router
@@ -23,6 +23,7 @@ router.register(r'user/profile', UserProfileViewSet, basename='userprofile')
 router.register(r'api-keys', APIKeyViewSet, basename='apikey')
 router.register(r'generation-history', GenerationHistoryViewSet, basename='generationhistory')
 router.register(r'search', SearchViewSet, basename='search')
+router.register(r'generate', ImageGenerationViewSet, basename='generate')
 
 urlpatterns = [
     # API v1 routes
@@ -46,7 +47,8 @@ urlpatterns = [
             'api_keys': '/api/v1/api-keys/',
             'generation_history': '/api/v1/generation-history/',
             'search': '/api/v1/search/',
-            'generate': '/api/generate/',
+            'generate': '/api/v1/generate/',
+            'generate_legacy': '/api/generate/',
             'health': '/api/health/',
         }
     }), name='api_info'),

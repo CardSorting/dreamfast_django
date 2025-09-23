@@ -88,9 +88,13 @@ class ReviewViewSet(viewsets.ReadOnlyModelViewSet):
 @csrf_exempt
 @require_http_methods(["POST"])
 def generate_image_api(request):
-    """Legacy API endpoint compatible with CLI tool"""
+    """Legacy API endpoint compatible with CLI tool and frontend - requires authentication"""
     try:
         import json
+        
+        # Check authentication
+        if not request.user.is_authenticated:
+            return JsonResponse({'error': 'Authentication required for image generation'}, status=401)
         
         # Parse request data
         if request.content_type == 'application/json':
@@ -105,9 +109,11 @@ def generate_image_api(request):
         # Create processing service
         service = ProcessingService()
         
-        # Get or create user profile
+        # Get or create user profile - authentication is required
         from api.models import UserProfile
-        profile, created = UserProfile.objects.get_or_create(user=request.user)
+        user = request.user  # User is guaranteed to be authenticated
+        
+        profile, created = UserProfile.objects.get_or_create(user=user)
         
         # Set default model if not specified
         model = None
@@ -128,7 +134,7 @@ def generate_image_api(request):
         
         # Create task
         task = service.create_task(
-            user=request.user,
+            user=user,
             prompt=data['prompt'],
             negative_prompt=data.get('negative_prompt', ''),
             width=int(data.get('width', 512)),
@@ -361,6 +367,23 @@ class UserProfileViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         """Return current user's profile"""
         return self.list(request, *args, **kwargs)
+    
+    def update(self, request, *args, **kwargs):
+        """Update current user's profile"""
+        try:
+            profile = UserProfile.objects.get(user=request.user)
+            serializer = self.get_serializer(profile, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        except UserProfile.DoesNotExist:
+            # Create profile if it doesn't exist
+            serializer = self.get_serializer(data=request.data)
+            if serializer.is_valid():
+                serializer.save(user=request.user)
+                return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class APIKeyViewSet(viewsets.ModelViewSet):
@@ -458,3 +481,79 @@ class SearchViewSet(viewsets.ReadOnlyModelViewSet):
         results['total_results'] = len(results['models']) + len(results['categories']) + len(results['reviews'])
         
         return Response(results)
+
+
+class ImageGenerationViewSet(viewsets.ViewSet):
+    """ViewSet for image generation"""
+    permission_classes = [IsAuthenticated]  # Require authentication for image generation
+    authentication_classes = [SessionAuthentication, TokenAuthentication, APIKeyAuthentication]
+    
+    def create(self, request, *args, **kwargs):
+        """Generate image using Django backend"""
+        try:
+            # Parse request data
+            data = request.data
+            
+            # Validate required fields
+            if not data.get('prompt'):
+                return Response({'error': 'Missing required field: prompt'}, status=400)
+            
+            # Create processing service
+            service = ProcessingService()
+            
+            # Get or create user profile - authentication is required
+            from api.models import UserProfile
+            user = request.user  # User is guaranteed to be authenticated due to IsAuthenticated permission
+            
+            profile, created = UserProfile.objects.get_or_create(user=user)
+            
+            # Set default model if not specified
+            model = None
+            if data.get('model_name'):
+                try:
+                    model = AIModel.objects.get(name=data['model_name'], is_active=True)
+                except AIModel.DoesNotExist:
+                    return Response({'error': f'Model not found: {data["model_name"]}'}, status=400)
+            elif profile.default_model:
+                model = profile.default_model
+            else:
+                model = AIModel.objects.filter(is_fallback=True, is_active=True).first()
+                if not model:
+                    model = AIModel.objects.filter(is_active=True).first()
+            
+            if not model:
+                return Response({'error': 'No models available'}, status=500)
+            
+            # Create task
+            task = service.create_task(
+                user=user,
+                prompt=data['prompt'],
+                negative_prompt=data.get('negative_prompt', ''),
+                width=int(data.get('width', 512)),
+                height=int(data.get('height', 512)),
+                num_inference_steps=int(data.get('steps', 20)),
+                guidance_scale=float(data.get('cfg_scale', 7.0)),
+                seed=data.get('seed'),
+                scheduler=data.get('scheduler', 'DPM++ 2M'),
+                model=model,
+                enable_waifu2x=data.get('enable_waifu2x', True),
+                waifu2x_method=data.get('waifu2x_method', 'modern_ai'),
+                waifu2x_scale=float(data.get('waifu2x_scale', 2.0)),
+                waifu2x_noise_level=int(data.get('waifu2x_noise_level', 1)),
+                waifu2x_style=data.get('waifu2x_style', 'art'),
+                waifu2x_tta=data.get('waifu2x_tta', False),
+            )
+            
+            # Queue task
+            process_image_generation_task.delay(task.task_id)
+            
+            return Response({
+                'success': True,
+                'task_id': task.task_id,
+                'status': task.status,
+                'message': 'Task created and queued for processing'
+            })
+            
+        except Exception as e:
+            logger.error(f"❌ Image generation error: {e}")
+            return Response({'error': str(e)}, status=500)
